@@ -2,6 +2,7 @@
 using IronHouse.Services.Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authorization;
 
 namespace IronHouse.Controllers
 {
@@ -47,6 +48,7 @@ namespace IronHouse.Controllers
        
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Create([Bind("Name,MuscleGroup,Description")] Exercise exercise)
         {
             if (!ModelState.IsValid)
@@ -58,7 +60,7 @@ namespace IronHouse.Controllers
             return RedirectToAction(nameof(Index));
         }
 
-        
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int? id)
         {
             if (id == null)
@@ -78,6 +80,7 @@ namespace IronHouse.Controllers
        
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Edit(int id, [Bind("Id,Name,MuscleGroup,Description")] Exercise exercise)
         {
             if (id != exercise.Id)
@@ -107,6 +110,7 @@ namespace IronHouse.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> Delete(int? id)
         {
             if (id == null)
@@ -126,6 +130,7 @@ namespace IronHouse.Controllers
        
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Administrator")]
         public async Task<IActionResult> DeleteConfirmed(int id)
         {
             await _exerciseService.DeleteAsync(id);

@@ -1,0 +1,35 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container py-4">
+    <h1 class="mb-4">Admin Dashboard</h1>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Registered Users</h5>
+                    <p class="display-6 fw-bold mb-0">@ViewBag.TotalUsers</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title text-muted">Catalog Exercises</h5>
+                    <p class="display-6 fw-bold mb-0">@ViewBag.TotalExercises</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a asp-area="" asp-controller="Exercises" asp-action="Index" class="btn btn-primary">
+            Manage Exercises
+        </a>
+        <a asp-area="" asp-controller="Exercises" asp-action="Create" class="btn btn-outline-primary">
+            Add New Exercise
+        </a>
+    </div>
+</div>
