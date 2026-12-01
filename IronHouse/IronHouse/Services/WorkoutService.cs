@@ -14,32 +14,34 @@ namespace IronHouse.Services
             _context = context;
         }
 
-        public async Task<IEnumerable<WorkoutLog>> GetAllAsync()
+        public async Task<IEnumerable<WorkoutLog>> GetAllByUserIdAsync(string userId)
         {
             return await _context.WorkoutLogs
                 .AsNoTracking()
+                .Where(w => w.UserId == userId)
                 .Include(w => w.SetLogs)
-                .ThenInclude(s => s.Exercise)
+                    .ThenInclude(s => s.Exercise)
                 .OrderByDescending(w => w.Date)
                 .ToListAsync();
         }
-        public async Task<WorkoutLog?> GetByIdAsync(int id)
+
+        public async Task<WorkoutLog?> GetByIdAsync(int id, string userId)
         {
-            return await _context.WorkoutLogs               
-                .FirstOrDefaultAsync(w => w.Id == id);
+            return await _context.WorkoutLogs
+                .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId);
         }
 
-        public async Task<WorkoutLog?> GetByIdWithSetsAsync(int id)
+        public async Task<WorkoutLog?> GetByIdWithSetsAsync(int id, string userId)
         {
             return await _context.WorkoutLogs
                 .Include(w => w.SetLogs)
-                .ThenInclude(s => s.Exercise)
-                .FirstOrDefaultAsync(w => w.Id == id);
+                    .ThenInclude(s => s.Exercise)
+                .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId);
         }
 
         public async Task CreateAsync(WorkoutLog workoutLog)
         {
-            _context.WorkoutLogs.Add(workoutLog);
+            await _context.WorkoutLogs.AddAsync(workoutLog);
             await _context.SaveChangesAsync();
         }
 
@@ -49,18 +51,21 @@ namespace IronHouse.Services
             await _context.SaveChangesAsync();
         }
 
-        public async Task DeleteAsync(int id)
+        public async Task DeleteAsync(int id, string userId)
         {
-            var workoutLog = await _context.WorkoutLogs.FindAsync(id);
+            var workoutLog = await _context.WorkoutLogs
+                .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId);
+
             if (workoutLog != null)
             {
                 _context.WorkoutLogs.Remove(workoutLog);
                 await _context.SaveChangesAsync();
             }
         }
-        public Task <bool> ExistAsync(int id)
+
+        public async Task<bool> ExistsAsync(int id, string userId)
         {
-            return _context.WorkoutLogs.AnyAsync(w => w.Id == id);
+            return await _context.WorkoutLogs.AnyAsync(w => w.Id == id && w.UserId == userId);
         }
     }
 }

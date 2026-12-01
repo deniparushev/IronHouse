@@ -31,7 +31,13 @@ namespace IronHouse.Data
                 .WithMany(e => e.SetLogs)
                 .HasForeignKey(s => s.ExerciseId)
                 .OnDelete(DeleteBehavior.Restrict);
-         
+
+            modelBuilder.Entity<WorkoutLog>()
+               .HasOne(w => w.User)
+               .WithMany(u => u.WorkoutLogs)
+                .HasForeignKey(w => w.UserId)
+              .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<Exercise>().HasData
             (
                 new Exercise

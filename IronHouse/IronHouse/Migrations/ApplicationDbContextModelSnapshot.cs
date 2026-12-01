@@ -17,7 +17,7 @@ namespace IronHouse.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.1")
+                .HasAnnotation("ProductVersion", "8.0.34")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -188,9 +188,6 @@ namespace IronHouse.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("ApplicationUserId")
-                        .HasColumnType("nvarchar(450)");
-
                     b.Property<int?>("CaloriesBurned")
                         .HasColumnType("int");
 
@@ -204,6 +201,10 @@ namespace IronHouse.Migrations
                         .HasMaxLength(350)
                         .HasColumnType("nvarchar(350)");
 
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.Property<string>("WorkoutType")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -211,7 +212,7 @@ namespace IronHouse.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ApplicationUserId");
+                    b.HasIndex("UserId");
 
                     b.ToTable("WorkoutLogs");
                 });
@@ -370,9 +371,13 @@ namespace IronHouse.Migrations
 
             modelBuilder.Entity("IronHouse.Models.WorkoutLog", b =>
                 {
-                    b.HasOne("IronHouse.Models.ApplicationUser", null)
+                    b.HasOne("IronHouse.Models.ApplicationUser", "User")
                         .WithMany("WorkoutLogs")
-                        .HasForeignKey("ApplicationUserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

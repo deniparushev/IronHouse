@@ -6,6 +6,7 @@ namespace IronHouse.Services.Contracts
     {
         Task<SetLog?> GetByIdAsync(int id);
         Task CreateAsync(SetLog setLog);
+        Task<bool> WorkoutBelongsToUserAsync(int workoutLogId, string userId);
         Task UpdateAsync(SetLog setLog);
         Task DeleteAsync(int id);
         Task<bool> WorkoutExistsAsync(int workoutLogId);

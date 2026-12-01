@@ -1,10 +1,17 @@
 ﻿namespace IronHouse.Models
 {
     using System.ComponentModel.DataAnnotations;
+    using System.ComponentModel.DataAnnotations.Schema;
     using static IronHouse.Data.EntityValidationConstants.WorkoutLog;
 
     public class WorkoutLog
     {
+        [Required]
+        public string UserId { get; set; } = null!;
+
+        [ForeignKey(nameof(UserId))]
+        public ApplicationUser? User { get; set; }
+
         [Key]
         public int Id { get; set; }
 

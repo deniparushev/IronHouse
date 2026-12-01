@@ -7,11 +7,19 @@ namespace IronHouse.Services
 {
     public class SetLogService : ISetLogService
     {
+
         private readonly ApplicationDbContext _context;
 
         public SetLogService(ApplicationDbContext context)
         {
             _context = context;
+        }
+
+       
+        public async Task<bool> WorkoutBelongsToUserAsync(int workoutLogId, string userId)
+        {
+            return await _context.WorkoutLogs
+                .AnyAsync(w => w.Id == workoutLogId && w.UserId == userId);
         }
 
         public async Task<SetLog?> GetByIdAsync(int id)
