@@ -10,6 +10,7 @@ namespace IronHouse.Controllers
     [Authorize]
     public class SetLogsController : Controller
     {
+      
         private readonly ISetLogService _setLogService;
         private readonly IExerciseService _exerciseService;
 
