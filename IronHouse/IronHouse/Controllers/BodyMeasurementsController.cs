@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using IronHouse.Models;
 using IronHouse.Services.Contracts;
+using IronHouse.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,20 +27,29 @@ namespace IronHouse.Controllers
 
         public IActionResult Create()
         {
-            return View(new BodyMeasurement { Date = DateTime.Today });
+            return View(new BodyMeasurementFormViewModel { Date = DateTime.Today });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Date,WeightKg,BodyFatPercentage,ChestCm,WaistCm,ArmsCm,Notes")] BodyMeasurement measurement)
+        public async Task<IActionResult> Create(BodyMeasurementFormViewModel model)
         {
-            measurement.UserId = GetUserId();
-            ModelState.Remove(nameof(BodyMeasurement.UserId));
-
             if (!ModelState.IsValid)
             {
-                return View(measurement);
+                return View(model);
             }
+
+            var measurement = new BodyMeasurement
+            {
+                UserId = GetUserId(),
+                Date = model.Date,
+                WeightKg = model.WeightKg,
+                BodyFatPercentage = model.BodyFatPercentage,
+                ChestCm = model.ChestCm,
+                WaistCm = model.WaistCm,
+                ArmsCm = model.ArmsCm,
+                Notes = model.Notes
+            };
 
             await _bodyMeasurementService.CreateAsync(measurement);
             return RedirectToAction(nameof(Index));
@@ -58,31 +68,48 @@ namespace IronHouse.Controllers
                 return NotFound();
             }
 
-            return View(measurement);
+            var model = new BodyMeasurementFormViewModel
+            {
+                Id = measurement.Id,
+                Date = measurement.Date,
+                WeightKg = measurement.WeightKg,
+                BodyFatPercentage = measurement.BodyFatPercentage,
+                ChestCm = measurement.ChestCm,
+                WaistCm = measurement.WaistCm,
+                ArmsCm = measurement.ArmsCm,
+                Notes = measurement.Notes
+            };
+
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Date,WeightKg,BodyFatPercentage,ChestCm,WaistCm,ArmsCm,Notes")] BodyMeasurement measurement)
+        public async Task<IActionResult> Edit(int id, BodyMeasurementFormViewModel model)
         {
-            if (id != measurement.Id)
+            if (id != model.Id)
             {
                 return NotFound();
             }
-
-            var userId = GetUserId();
-            if (!await _bodyMeasurementService.ExistsAsync(id, userId))
-            {
-                return NotFound();
-            }
-
-            measurement.UserId = userId;
-            ModelState.Remove(nameof(BodyMeasurement.UserId));
 
             if (!ModelState.IsValid)
             {
-                return View(measurement);
+                return View(model);
             }
+
+            var measurement = await _bodyMeasurementService.GetByIdAsync(id, GetUserId());
+            if (measurement == null)
+            {
+                return NotFound();
+            }
+
+            measurement.Date = model.Date;
+            measurement.WeightKg = model.WeightKg;
+            measurement.BodyFatPercentage = model.BodyFatPercentage;
+            measurement.ChestCm = model.ChestCm;
+            measurement.WaistCm = model.WaistCm;
+            measurement.ArmsCm = model.ArmsCm;
+            measurement.Notes = model.Notes;
 
             await _bodyMeasurementService.UpdateAsync(measurement);
             return RedirectToAction(nameof(Index));

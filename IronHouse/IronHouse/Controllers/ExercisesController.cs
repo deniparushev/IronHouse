@@ -1,8 +1,9 @@
 ﻿using IronHouse.Models;
 using IronHouse.Services.Contracts;
+using IronHouse.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
 
 namespace IronHouse.Controllers
 {
@@ -15,14 +16,12 @@ namespace IronHouse.Controllers
             _exerciseService = exerciseService;
         }
 
-    
         public async Task<IActionResult> Index()
         {
             var exercises = await _exerciseService.GetAllAsync();
             return View(exercises);
         }
 
-     
         public async Task<IActionResult> Details(int? id)
         {
             if (id == null)
@@ -39,22 +38,28 @@ namespace IronHouse.Controllers
             return View(exercise);
         }
 
-      
+        [Authorize(Roles = "Administrator")]
         public IActionResult Create()
         {
-            return View();
+            return View(new ExerciseFormViewModel());
         }
 
-       
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Create([Bind("Name,MuscleGroup,Description")] Exercise exercise)
+        public async Task<IActionResult> Create(ExerciseFormViewModel model)
         {
             if (!ModelState.IsValid)
             {
-                return View(exercise);
+                return View(model);
             }
+
+            var exercise = new Exercise
+            {
+                Name = model.Name,
+                MuscleGroup = model.MuscleGroup,
+                Description = model.Description
+            };
 
             await _exerciseService.CreateAsync(exercise);
             return RedirectToAction(nameof(Index));
@@ -74,24 +79,41 @@ namespace IronHouse.Controllers
                 return NotFound();
             }
 
-            return View(exercise);
+            var model = new ExerciseFormViewModel
+            {
+                Id = exercise.Id,
+                Name = exercise.Name,
+                MuscleGroup = exercise.MuscleGroup,
+                Description = exercise.Description
+            };
+
+            return View(model);
         }
 
-       
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrator")]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Name,MuscleGroup,Description")] Exercise exercise)
+        public async Task<IActionResult> Edit(int id, ExerciseFormViewModel model)
         {
-            if (id != exercise.Id)
+            if (id != model.Id)
             {
                 return NotFound();
             }
 
             if (!ModelState.IsValid)
             {
-                return View(exercise);
+                return View(model);
             }
+
+            var exercise = await _exerciseService.GetByIdAsync(id);
+            if (exercise == null)
+            {
+                return NotFound();
+            }
+
+            exercise.Name = model.Name;
+            exercise.MuscleGroup = model.MuscleGroup;
+            exercise.Description = model.Description;
 
             try
             {
@@ -99,7 +121,7 @@ namespace IronHouse.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _exerciseService.ExistsAsync(exercise.Id))
+                if (!await _exerciseService.ExistsAsync(model.Id))
                 {
                     return NotFound();
                 }
@@ -127,7 +149,6 @@ namespace IronHouse.Controllers
             return View(exercise);
         }
 
-       
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Administrator")]

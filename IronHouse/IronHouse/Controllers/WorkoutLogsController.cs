@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using IronHouse.Models;
 using IronHouse.Services.Contracts;
+using IronHouse.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -43,20 +44,27 @@ namespace IronHouse.Controllers
 
         public IActionResult Create()
         {
-            return View();
+            return View(new WorkoutLogFormViewModel { Date = DateTime.Today });
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create([Bind("Id,Date,WorkoutType,Duration,Notes,CaloriesBurned")] WorkoutLog workoutLog)
+        public async Task<IActionResult> Create(WorkoutLogFormViewModel model)
         {
-            workoutLog.UserId = GetUserId();
-            ModelState.Remove(nameof(WorkoutLog.UserId));
-
             if (!ModelState.IsValid)
             {
-                return View(workoutLog);
+                return View(model);
             }
+
+            var workoutLog = new WorkoutLog
+            {
+                UserId = GetUserId(),
+                Date = model.Date,
+                WorkoutType = model.WorkoutType,
+                Duration = model.Duration,
+                CaloriesBurned = model.CaloriesBurned,
+                Notes = model.Notes
+            };
 
             await _workoutService.CreateAsync(workoutLog);
             return RedirectToAction(nameof(Index));
@@ -75,16 +83,31 @@ namespace IronHouse.Controllers
                 return NotFound();
             }
 
-            return View(workoutLog);
+            var model = new WorkoutLogFormViewModel
+            {
+                Id = workoutLog.Id,
+                Date = workoutLog.Date,
+                WorkoutType = workoutLog.WorkoutType,
+                Duration = workoutLog.Duration,
+                CaloriesBurned = workoutLog.CaloriesBurned,
+                Notes = workoutLog.Notes
+            };
+
+            return View(model);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, [Bind("Id,Date,WorkoutType,Duration,Notes,CaloriesBurned")] WorkoutLog workoutLog)
+        public async Task<IActionResult> Edit(int id, WorkoutLogFormViewModel model)
         {
-            if (id != workoutLog.Id)
+            if (id != model.Id)
             {
                 return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
             }
 
             var existingWorkout = await _workoutService.GetByIdAsync(id, GetUserId());
@@ -93,17 +116,11 @@ namespace IronHouse.Controllers
                 return NotFound();
             }
 
-            ModelState.Remove(nameof(WorkoutLog.UserId));
-            if (!ModelState.IsValid)
-            {
-                return View(workoutLog);
-            }
-
-            existingWorkout.Date = workoutLog.Date;
-            existingWorkout.WorkoutType = workoutLog.WorkoutType;
-            existingWorkout.Duration = workoutLog.Duration;
-            existingWorkout.Notes = workoutLog.Notes;
-            existingWorkout.CaloriesBurned = workoutLog.CaloriesBurned;
+            existingWorkout.Date = model.Date;
+            existingWorkout.WorkoutType = model.WorkoutType;
+            existingWorkout.Duration = model.Duration;
+            existingWorkout.Notes = model.Notes;
+            existingWorkout.CaloriesBurned = model.CaloriesBurned;
 
             try
             {
@@ -111,7 +128,7 @@ namespace IronHouse.Controllers
             }
             catch (DbUpdateConcurrencyException)
             {
-                if (!await _workoutService.ExistsAsync(workoutLog.Id, GetUserId()))
+                if (!await _workoutService.ExistsAsync(model.Id, GetUserId()))
                 {
                     return NotFound();
                 }
