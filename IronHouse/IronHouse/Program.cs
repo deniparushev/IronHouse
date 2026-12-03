@@ -39,6 +39,8 @@ namespace IronHouse
 
             builder.Services.AddScoped<ISetLogService, SetLogService>();
 
+            builder.Services.AddScoped<IBodyMeasurementService, BodyMeasurementService>();
+
             var app = builder.Build();
 
             using (var scope = app.Services.CreateScope())

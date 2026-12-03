@@ -87,6 +87,47 @@ namespace IronHouse.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("IronHouse.Models.BodyMeasurement", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<double?>("ArmsCm")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("BodyFatPercentage")
+                        .HasColumnType("float");
+
+                    b.Property<double?>("ChestCm")
+                        .HasColumnType("float");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<double?>("WaistCm")
+                        .HasColumnType("float");
+
+                    b.Property<double>("WeightKg")
+                        .HasColumnType("float");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("BodyMeasurements");
+                });
+
             modelBuilder.Entity("IronHouse.Models.Exercise", b =>
                 {
                     b.Property<int>("Id")
@@ -350,6 +391,17 @@ namespace IronHouse.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("IronHouse.Models.BodyMeasurement", b =>
+                {
+                    b.HasOne("IronHouse.Models.ApplicationUser", "User")
+                        .WithMany("BodyMeasurements")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("IronHouse.Models.SetLog", b =>
                 {
                     b.HasOne("IronHouse.Models.Exercise", "Exercise")
@@ -433,6 +485,8 @@ namespace IronHouse.Migrations
 
             modelBuilder.Entity("IronHouse.Models.ApplicationUser", b =>
                 {
+                    b.Navigation("BodyMeasurements");
+
                     b.Navigation("WorkoutLogs");
                 });
 

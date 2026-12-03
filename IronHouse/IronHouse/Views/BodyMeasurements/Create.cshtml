@@ -1,0 +1,70 @@
+﻿@model IronHouse.Models.BodyMeasurement
+
+@{
+    ViewData["Title"] = "Log Body Measurement";
+}
+
+<h2>Log Body Measurement</h2>
+<hr />
+
+<div class="row">
+    <div class="col-md-6">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Date" class="form-label"></label>
+                <input asp-for="Date" class="form-control" type="date" />
+                <span asp-validation-for="Date" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="WeightKg" class="form-label"></label>
+                    <input asp-for="WeightKg" class="form-control" step="0.1" />
+                    <span asp-validation-for="WeightKg" class="text-danger"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="BodyFatPercentage" class="form-label"></label>
+                    <input asp-for="BodyFatPercentage" class="form-control" step="0.1" />
+                    <span asp-validation-for="BodyFatPercentage" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ChestCm" class="form-label"></label>
+                    <input asp-for="ChestCm" class="form-control" step="0.1" />
+                    <span asp-validation-for="ChestCm" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="WaistCm" class="form-label"></label>
+                    <input asp-for="WaistCm" class="form-control" step="0.1" />
+                    <span asp-validation-for="WaistCm" class="text-danger"></span>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label asp-for="ArmsCm" class="form-label"></label>
+                    <input asp-for="ArmsCm" class="form-control" step="0.1" />
+                    <span asp-validation-for="ArmsCm" class="text-danger"></span>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Notes" class="form-label"></label>
+                <textarea asp-for="Notes" class="form-control" rows="3"></textarea>
+                <span asp-validation-for="Notes" class="text-danger"></span>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Save Measurement</button>
+                <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

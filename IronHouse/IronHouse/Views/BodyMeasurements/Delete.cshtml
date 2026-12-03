@@ -1,0 +1,39 @@
+﻿@model IronHouse.Models.BodyMeasurement
+
+@{
+    ViewData["Title"] = "Delete Body Measurement";
+}
+
+<h2>Delete Body Measurement</h2>
+<div class="alert alert-danger mt-3">
+    Are you sure you want to delete this measurement entry?
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Date</dt>
+    <dd class="col-sm-9">@Model.Date.ToString("dd MMM yyyy")</dd>
+
+    <dt class="col-sm-3">Weight (kg)</dt>
+    <dd class="col-sm-9">@Model.WeightKg kg</dd>
+
+    <dt class="col-sm-3">Body Fat (%)</dt>
+    <dd class="col-sm-9">@(Model.BodyFatPercentage.HasValue ? $"{Model.BodyFatPercentage}%" : "-")</dd>
+
+    <dt class="col-sm-3">Chest (cm)</dt>
+    <dd class="col-sm-9">@(Model.ChestCm.HasValue ? $"{Model.ChestCm} cm" : "-")</dd>
+
+    <dt class="col-sm-3">Waist (cm)</dt>
+    <dd class="col-sm-9">@(Model.WaistCm.HasValue ? $"{Model.WaistCm} cm" : "-")</dd>
+
+    <dt class="col-sm-3">Arms (cm)</dt>
+    <dd class="col-sm-9">@(Model.ArmsCm.HasValue ? $"{Model.ArmsCm} cm" : "-")</dd>
+
+    <dt class="col-sm-3">Notes</dt>
+    <dd class="col-sm-9">@(string.IsNullOrWhiteSpace(Model.Notes) ? "-" : Model.Notes)</dd>
+</dl>
+
+<form asp-action="Delete" method="post" class="d-flex gap-2">
+    <input type="hidden" asp-for="Id" />
+    <button type="submit" class="btn btn-danger">Delete</button>
+    <a asp-action="Index" class="btn btn-secondary">Cancel</a>
+</form>

@@ -14,6 +14,7 @@ namespace IronHouse.Data
         public DbSet<Exercise> Exercises { get; set; } = null!;
         public DbSet<WorkoutLog> WorkoutLogs { get; set; } = null!;
         public DbSet<SetLog> SetLogs { get; set; } = null!;
+        public DbSet<BodyMeasurement> BodyMeasurements { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -37,6 +38,12 @@ namespace IronHouse.Data
                .WithMany(u => u.WorkoutLogs)
                 .HasForeignKey(w => w.UserId)
               .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<BodyMeasurement>()
+               .HasOne(b => b.User)
+               .WithMany(u => u.BodyMeasurements)
+               .HasForeignKey(b => b.UserId)
+               .OnDelete(DeleteBehavior.Cascade);
 
             modelBuilder.Entity<Exercise>().HasData
             (
