@@ -20,9 +20,13 @@ namespace IronHouse.Controllers
 
         private string GetUserId() => User.FindFirstValue(ClaimTypes.NameIdentifier)!;
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm, int pageNumber = 1)
         {
-            var workoutLogs = await _workoutService.GetAllByUserIdAsync(GetUserId());
+            const int pageSize = 6;
+            var workoutLogs = await _workoutService.GetPaginatedByUserIdAsync(GetUserId(), searchTerm, pageNumber, pageSize);
+
+            ViewData["CurrentSearch"] = searchTerm;
+
             return View(workoutLogs);
         }
 

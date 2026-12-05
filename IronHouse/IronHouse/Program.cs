@@ -50,10 +50,11 @@ namespace IronHouse
 
             if (!app.Environment.IsDevelopment())
             {
-                app.UseExceptionHandler("/Home/Error");
-                
+                app.UseExceptionHandler("/Home/StatusCodeError/500");
                 app.UseHsts();
             }
+
+            app.UseStatusCodePagesWithReExecute("/Home/StatusCodeError/{0}");
 
             app.UseHttpsRedirection();
             app.UseStaticFiles();

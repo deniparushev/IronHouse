@@ -1,10 +1,12 @@
-﻿using IronHouse.Models;
+﻿using IronHouse.Helpers;
+using IronHouse.Models;
 
 namespace IronHouse.Services.Contracts
 {
     public interface IWorkoutService
     {
         Task<IEnumerable<WorkoutLog>> GetAllByUserIdAsync(string userId);
+        Task<PaginatedList<WorkoutLog>> GetPaginatedByUserIdAsync(string userId, string? searchTerm, int pageIndex, int pageSize);
         Task<WorkoutLog?> GetByIdAsync(int id, string userId);
         Task<WorkoutLog?> GetByIdWithSetsAsync(int id, string userId);
         Task CreateAsync(WorkoutLog workoutLog);

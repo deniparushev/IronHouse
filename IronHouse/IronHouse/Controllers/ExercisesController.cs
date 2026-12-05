@@ -16,9 +16,15 @@ namespace IronHouse.Controllers
             _exerciseService = exerciseService;
         }
 
-        public async Task<IActionResult> Index()
+        public async Task<IActionResult> Index(string? searchTerm, string? muscleGroup, int pageNumber = 1)
         {
-            var exercises = await _exerciseService.GetAllAsync();
+            const int pageSize = 6;
+            var exercises = await _exerciseService.GetPaginatedAsync(searchTerm, muscleGroup, pageNumber, pageSize);
+
+            ViewData["CurrentSearch"] = searchTerm;
+            ViewData["CurrentMuscleGroup"] = muscleGroup;
+            ViewData["MuscleGroups"] = await _exerciseService.GetMuscleGroupsAsync();
+
             return View(exercises);
         }
 

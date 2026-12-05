@@ -1,4 +1,5 @@
 ﻿using IronHouse.Data;
+using IronHouse.Helpers;
 using IronHouse.Models;
 using IronHouse.Services.Contracts;
 using Microsoft.EntityFrameworkCore;
@@ -23,6 +24,30 @@ namespace IronHouse.Services
                     .ThenInclude(s => s.Exercise)
                 .OrderByDescending(w => w.Date)
                 .ToListAsync();
+        }
+
+        public async Task<PaginatedList<WorkoutLog>> GetPaginatedByUserIdAsync(string userId, string? searchTerm, int pageIndex, int pageSize)
+        {
+            var query = _context.WorkoutLogs
+                .AsNoTracking()
+                .Where(w => w.UserId == userId)
+                .Include(w => w.SetLogs)
+                    .ThenInclude(s => s.Exercise)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(searchTerm))
+            {
+                var normalizedSearch = searchTerm.Trim().ToLower();
+                query = query.Where(w =>
+                    w.WorkoutType.ToLower().Contains(normalizedSearch) ||
+                    (w.Notes != null && w.Notes.ToLower().Contains(normalizedSearch)));
+            }
+
+            query = query
+                .OrderByDescending(w => w.Date)
+                .ThenByDescending(w => w.Id);
+
+            return await PaginatedList<WorkoutLog>.CreateAsync(query, pageIndex, pageSize);
         }
 
         public async Task<WorkoutLog?> GetByIdAsync(int id, string userId)
