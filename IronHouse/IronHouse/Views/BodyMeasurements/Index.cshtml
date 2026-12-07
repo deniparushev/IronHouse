@@ -17,6 +17,10 @@
 }
 else
 {
+    <div style="height: 220px;" class="mb-4">
+        <canvas id="weightChart"></canvas>
+    </div>
+
     <div class="table-responsive">
         <table class="table table-striped table-hover align-middle">
             <thead class="table-dark">
@@ -51,4 +55,25 @@ else
             </tbody>
         </table>
     </div>
+}
+
+@if (Model.Any())
+{
+    @section Scripts {
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+            const items = @Html.Raw(Json.Serialize(Model.OrderBy(m => m.Date).Select(m => new { d = m.Date.ToString("dd MMM"), w = m.WeightKg })));
+            new Chart(document.getElementById('weightChart'), {
+                type: 'line',
+                data: {
+                    labels: items.map(x => x.d),
+                    datasets: [{ label: 'Weight (kg)', data: items.map(x => x.w), borderColor: '#f59e0b', tension: 0.3 }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+        </script>
+    }
 }
